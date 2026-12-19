@@ -327,6 +327,7 @@
 
     if (reachedFinish) {
       Sound.playHomeReached();
+      renderer.triggerFinishSparkle(token.color);
       renderer.showToast(`⭐ ${meta.shortName} got a token home!`);
     }
 

@@ -32,6 +32,7 @@
       this.confettiCanvas = document.getElementById('confetti-canvas');
 
       this.tokensLayerEl = null;
+      this.isoBoard = null;
       this.tokenElements = new Map();
       this.toastTimer = null;
       this.confettiAnimId = null;
@@ -43,118 +44,18 @@
       }
       this.boardEl.innerHTML = '';
 
-      const trackIndexByCoord = new Map();
-      Board.MAIN_TRACK.forEach(([r, c], idx) => {
-        trackIndexByCoord.set(`${r},${c}`, idx);
-      });
+      const canvas = document.createElement('canvas');
+      canvas.id = 'iso-canvas';
+      canvas.className = 'iso-canvas';
+      this.boardEl.appendChild(canvas);
 
-      const homeStretchCoordColor = new Map();
-      for (const [color, coords] of Object.entries(Board.HOME_STRETCH)) {
-        coords.forEach(([r, c]) => homeStretchCoordColor.set(`${r},${c}`, color));
-      }
-
-      const isBaseStart = (r, c) =>
-        (r === 0 && c === 0) ||
-        (r === 0 && c === 9) ||
-        (r === 9 && c === 0) ||
-        (r === 9 && c === 9);
-
-      const isInsideBase = (r, c) =>
-        (r < 6 && c < 6) ||
-        (r < 6 && c >= 9) ||
-        (r >= 9 && c < 6) ||
-        (r >= 9 && c >= 9);
-
-      const isInsideCenter = (r, c) => r >= 6 && r <= 8 && c >= 6 && c <= 8;
-
-      for (let r = 0; r < 15; r++) {
-        for (let c = 0; c < 15; c++) {
-          if (isBaseStart(r, c)) {
-            const color =
-              r === 0 && c === 0 ? 'red' :
-              r === 0 && c === 9 ? 'green' :
-              r === 9 && c === 0 ? 'yellow' : 'blue';
-
-            const base = document.createElement('div');
-            base.className = `home-base ${color}`;
-            base.style.gridRow = `${r + 1} / span 6`;
-            base.style.gridColumn = `${c + 1} / span 6`;
-
-            const yard = document.createElement('div');
-            yard.className = 'home-yard';
-            const centerHub = document.createElement('div');
-            centerHub.className = 'yard-center-hub';
-            yard.appendChild(centerHub);
-            for (let i = 0; i < 4; i++) {
-              const slot = document.createElement('div');
-              slot.className = 'yard-slot';
-              yard.appendChild(slot);
-            }
-            base.appendChild(yard);
-            this.boardEl.appendChild(base);
-            continue;
-          }
-
-          if (r === 6 && c === 6) {
-            const center = document.createElement('div');
-            center.className = 'center-finish';
-            center.style.gridRow = '7 / span 3';
-            center.style.gridColumn = '7 / span 3';
-            center.innerHTML = `
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="goldGem" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fff0a8"/>
-                    <stop offset="45%" stop-color="#e5b342"/>
-                    <stop offset="100%" stop-color="#9e6d18"/>
-                  </linearGradient>
-                </defs>
-                <polygon points="0,0 50,50 0,100" fill="#b8322f" stroke="#1b2b21" stroke-width="1.5"/>
-                <polygon points="0,0 100,0 50,50" fill="#238849" stroke="#1b2b21" stroke-width="1.5"/>
-                <polygon points="100,0 100,100 50,50" fill="#2567b5" stroke="#1b2b21" stroke-width="1.5"/>
-                <polygon points="0,100 50,50 100,100" fill="#c9951c" stroke="#1b2b21" stroke-width="1.5"/>
-                <polygon points="50,24 76,50 50,76 24,50" fill="url(#goldGem)" stroke="#fff4c4" stroke-width="1.8"/>
-              </svg>
-            `;
-            this.boardEl.appendChild(center);
-            continue;
-          }
-
-          if (isInsideBase(r, c) || isInsideCenter(r, c)) {
-            continue;
-          }
-
-          const cell = document.createElement('div');
-          cell.className = 'cell';
-          cell.style.gridRow = String(r + 1);
-          cell.style.gridColumn = String(c + 1);
-
-          const key = `${r},${c}`;
-          const trackIdx = trackIndexByCoord.get(key);
-
-          if (trackIdx !== undefined) {
-            if (trackIdx === 0) {
-              cell.classList.add('start-red');
-              cell.innerHTML = '<span class="cell-icon">➜</span>';
-            } else if (trackIdx === 13) {
-              cell.classList.add('start-green');
-              cell.innerHTML = '<span class="cell-icon" style="transform:rotate(90deg)">➜</span>';
-            } else if (trackIdx === 26) {
-              cell.classList.add('start-blue');
-              cell.innerHTML = '<span class="cell-icon" style="transform:rotate(180deg)">➜</span>';
-            } else if (trackIdx === 39) {
-              cell.classList.add('start-yellow');
-              cell.innerHTML = '<span class="cell-icon" style="transform:rotate(-90deg)">➜</span>';
-            } else if (Board.STAR_INDICES.has(trackIdx)) {
-              cell.classList.add('safe-star');
-              cell.innerHTML = '<span class="cell-icon">★</span>';
-            }
-          } else if (homeStretchCoordColor.has(key)) {
-            cell.classList.add(`home-${homeStretchCoordColor.get(key)}`);
-          }
-
-          this.boardEl.appendChild(cell);
-        }
+      if (root.LudoIsoBoard) {
+        this.isoBoard = new root.LudoIsoBoard(canvas);
+        this.isoBoard.resize();
+        this.isoBoard.startLoop();
+        window.addEventListener('resize', () => {
+          if (this.isoBoard) this.isoBoard.resize();
+        });
       }
 
       this.tokensLayerEl = document.createElement('div');
@@ -220,15 +121,22 @@
 
     setDiceQuadrant(color) {
       if (!this.diceBtnEl) return;
-      const coords = {
-        red:    { left: '20%', top: '20%' },
-        green:  { left: '80%', top: '20%' },
-        yellow: { left: '20%', top: '80%' },
-        blue:   { left: '80%', top: '80%' },
+      const gridCenters = {
+        red:    [5.05, 3.0],
+        green:  [12.0, 5.05],
+        yellow: [5.05, 12.0],
+        blue:   [9.95, 12.0],
       };
-      const pos = coords[color] || coords.yellow;
-      this.diceBtnEl.style.left = pos.left;
-      this.diceBtnEl.style.top = pos.top;
+      const [c, r] = gridCenters[color] || gridCenters.yellow;
+      const { leftPct, topPct } = Board.projectIso(c, r, 0.36);
+      this.diceBtnEl.style.left = `${leftPct}%`;
+      this.diceBtnEl.style.top = `${topPct}%`;
+    }
+
+    triggerFinishSparkle(color) {
+      if (this.isoBoard) {
+        this.isoBoard.addFinishSparkle(color);
+      }
     }
 
     mountTokens(tokens, onTokenClick) {
@@ -244,25 +152,31 @@
         el.dataset.tokenId = token.id;
         el.innerHTML = `
           <div class="pawn-shadow"></div>
-          <svg class="pawn-svg" viewBox="0 0 64 80" aria-hidden="true">
+          <svg class="pawn-svg" viewBox="0 0 72 78" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <radialGradient id="pawnHead-${token.id}" cx="35%" cy="30%" r="65%">
+              <linearGradient id="sail-${token.id}" x1="10%" y1="0%" x2="90%" y2="100%">
                 <stop offset="0%" class="pawn-hi"/>
                 <stop offset="55%" class="pawn-mid"/>
                 <stop offset="100%" class="pawn-dark"/>
-              </radialGradient>
-              <linearGradient id="pawnBody-${token.id}" x1="15%" y1="0%" x2="85%" y2="100%">
-                <stop offset="0%" class="pawn-hi"/>
-                <stop offset="45%" class="pawn-mid"/>
-                <stop offset="100%" class="pawn-dark"/>
+              </linearGradient>
+              <linearGradient id="hull-${token.id}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#9e6738"/>
+                <stop offset="100%" stop-color="#523015"/>
               </linearGradient>
             </defs>
-            <ellipse cx="32" cy="67" rx="22" ry="9" class="pawn-base-dark"/>
-            <ellipse cx="32" cy="64" rx="21" ry="8" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <path d="M18,62 C21,46 24,36 25,28 L39,28 C40,36 43,46 46,62 Z" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-            <ellipse cx="32" cy="29" rx="9" ry="3.2" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
-            <circle cx="32" cy="18" r="12.5" fill="url(#pawnHead-${token.id})" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"/>
-            <ellipse cx="27" cy="13" rx="4.2" ry="2.6" transform="rotate(-25 27 13)" fill="rgba(255,255,255,0.72)"/>
+            <!-- Wooden Boat Hull -->
+            <path d="M10,54 Q36,68 62,54 L54,67 Q36,74 18,67 Z" fill="url(#hull-${token.id})" stroke="#0c1d24" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M14,54 Q36,48 58,54 Q36,62 14,54 Z" fill="#c48a4f" stroke="#0c1d24" stroke-width="1.8" stroke-linejoin="round"/>
+            <!-- Mast -->
+            <line x1="34" y1="54" x2="34" y2="12" stroke="#0c1d24" stroke-width="5.2" stroke-linecap="round"/>
+            <line x1="34" y1="54" x2="34" y2="12" stroke="#8f592a" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Billowing Colored Sail -->
+            <path d="M35,15 C52,20 58,34 52,47 C45,45 39,45 35,46 Z" fill="url(#sail-${token.id})" stroke="#0c1d24" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M38,20 C47,24 51,33 48,42" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Small Jib Sail -->
+            <path d="M32,20 L18,45 L32,46 Z" fill="url(#sail-${token.id})" stroke="#0c1d24" stroke-width="1.9" stroke-linejoin="round" opacity="0.92"/>
+            <!-- Golden Mast Finial -->
+            <circle cx="34" cy="11" r="3.4" fill="#f7d36c" stroke="#0c1d24" stroke-width="1.6"/>
           </svg>
         `;
         el.addEventListener('click', () => onTokenClick(token.id));

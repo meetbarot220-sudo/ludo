@@ -78,17 +78,17 @@
   };
 
   const YARD_OFFSETS = [
-    [1.838, 1.838],
-    [1.838, 4.162],
-    [4.162, 1.838],
-    [4.162, 4.162],
+    [1.1, 1.15],
+    [1.1, 4.85],
+    [4.85, 1.15],
+    [4.85, 4.85],
   ];
 
   const STACK_OFFSETS = {
     1: [[0, 0]],
-    2: [[-1.1, -0.5], [1.1, 0.5]],
-    3: [[-1.1, -0.8], [1.1, -0.8], [0, 1.0]],
-    4: [[-1.1, -1.0], [1.1, -1.0], [-1.1, 1.0], [1.1, 1.0]],
+    2: [[-1.0, -0.4], [1.0, 0.4]],
+    3: [[-1.0, -0.6], [1.0, -0.6], [0, 0.75]],
+    4: [[-1.0, -0.75], [1.0, -0.75], [-1.0, 0.75], [1.0, 0.75]],
   };
 
   function getTrackIndex(color, progress) {
@@ -107,29 +107,55 @@
     return `track-${getTrackIndex(token.color, token.progress)}`;
   }
 
+  // Distortion-free isometric X-cross projection (rotated 32° so Red=TL, Green=TR, Yellow=BL, Blue=BR)
+  const ISO_RAD = (32 * Math.PI) / 180;
+  const ISO = {
+    cx: 50,
+    cy: 52,
+    scaleX: 5.35,
+    aspect: 1.45, // matches .ludo-board width / height so pixels stay isotropic
+    tiltY: 0.58,
+    cos: Math.cos(ISO_RAD),
+    sin: Math.sin(ISO_RAD),
+  };
+
+  function projectIso(gridC, gridR, z = 0) {
+    const u = gridC - 7.5;
+    const v = gridR - 7.5;
+    const rx = u * ISO.cos - v * ISO.sin;
+    const ry = u * ISO.sin + v * ISO.cos;
+    const leftPct = ISO.cx + rx * ISO.scaleX;
+    const topPct = ISO.cy + (ry * ISO.tiltY - z) * ISO.scaleX * ISO.aspect;
+    return { leftPct, topPct };
+  }
+
   function getTokenScreenPosition(token, stackIndex = 0, stackCount = 1) {
     let gridR, gridC;
+    let elevation = 0.36;
 
     if (token.progress === -1) {
       const [baseR, baseC] = PLAYER_META[token.color].baseOffset;
       const [offR, offC] = YARD_OFFSETS[token.index];
       gridR = baseR + offR;
       gridC = baseC + offC;
+      elevation = 0.14;
     } else if (token.progress === 56) {
       [gridR, gridC] = FINISH_CENTERS[token.color];
+      elevation = 0.58;
     } else if (token.progress >= 51) {
       const [r, c] = HOME_STRETCH[token.color][token.progress - 51];
       gridR = r + 0.5;
       gridC = c + 0.5;
+      elevation = 0.4;
     } else {
       const idx = getTrackIndex(token.color, token.progress);
       const [r, c] = MAIN_TRACK[idx];
       gridR = r + 0.5;
       gridC = c + 0.5;
+      elevation = 0.36;
     }
 
-    let leftPct = (gridC / 15) * 100;
-    let topPct = (gridR / 15) * 100;
+    let { leftPct, topPct } = projectIso(gridC, gridR, elevation);
     let scale = 1;
 
     if (stackCount > 1 && token.progress !== -1) {
@@ -137,7 +163,7 @@
       const offsets = STACK_OFFSETS[clampedCount];
       const [dx, dy] = offsets[stackIndex % clampedCount];
       leftPct += dx;
-      topPct += dy;
+      topPct += dy * 0.7;
       scale = stackCount === 2 ? 0.84 : 0.74;
     }
 
@@ -157,6 +183,8 @@
     isCellSafe,
     getTokenCellKey,
     getTokenScreenPosition,
+    projectIso,
+    ISO,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

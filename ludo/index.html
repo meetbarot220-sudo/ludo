@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LUDO MASTER — Classic Tabletop Edition</title>
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="css/styles.css?v=12" />
 </head>
 <body>
   <!-- Subtle wooden tabletop surface -->
@@ -34,14 +34,7 @@
         <span id="turn-text">Your Turn – Yellow</span>
       </div>
 
-      <div class="hud-actions">
-        <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
-          <span id="sound-icon">🔊</span>
-        </button>
-        <button id="btn-restart" class="icon-btn text-btn" title="Restart Match" aria-label="Restart Match">
-          ↻ <span>Restart</span>
-        </button>
-      </div>
+      <div class="top-bar-spacer" aria-hidden="true"></div>
     </header>
 
     <!-- Main Play Area -->
@@ -103,25 +96,6 @@
           </div>
           <div class="token-pips" id="pips-blue"></div>
         </div>
-
-        <!-- Dice Control Box -->
-        <div id="dice-panel" class="dice-panel">
-          <div class="dice-status" id="dice-status">Get ready...</div>
-          <button id="dice-btn" class="dice-btn" aria-label="Roll Dice" disabled>
-            <div id="dice-cube" class="dice-cube face-1">
-              <span class="pip p1"></span>
-              <span class="pip p2"></span>
-              <span class="pip p3"></span>
-              <span class="pip p4"></span>
-              <span class="pip p5"></span>
-              <span class="pip p6"></span>
-              <span class="pip p7"></span>
-              <span class="pip p8"></span>
-              <span class="pip p9"></span>
-            </div>
-          </button>
-          <div class="dice-hint" id="dice-hint">Starting Match</div>
-        </div>
       </aside>
     </main>
   </div>
@@ -142,11 +116,11 @@
     </div>
   </div>
 
-  <script src="js/board.js?v=5"></script>
-  <script src="js/sound.js?v=5"></script>
-  <script src="js/ai.js?v=5"></script>
-  <script src="js/engine.js?v=5"></script>
-  <script src="js/renderer.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/board.js?v=11"></script>
+  <script src="js/sound.js?v=6"></script>
+  <script src="js/ai.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+  <script src="js/renderer.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>

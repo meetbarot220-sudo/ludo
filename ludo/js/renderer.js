@@ -17,8 +17,8 @@
       this.turnBannerEl = document.getElementById('turn-banner');
       this.turnTextEl = document.getElementById('turn-text');
       this.dicePanelEl = document.getElementById('dice-panel');
-      this.diceBtnEl = document.getElementById('dice-btn');
-      this.diceCubeEl = document.getElementById('dice-cube');
+      this.diceBtnEl = null;
+      this.diceCubeEl = null;
       this.diceStatusEl = document.getElementById('dice-status');
       this.diceHintEl = document.getElementById('dice-hint');
       this.toastEl = document.getElementById('game-toast');
@@ -82,6 +82,9 @@
 
             const yard = document.createElement('div');
             yard.className = 'home-yard';
+            const centerHub = document.createElement('div');
+            centerHub.className = 'yard-center-hub';
+            yard.appendChild(centerHub);
             for (let i = 0; i < 4; i++) {
               const slot = document.createElement('div');
               slot.className = 'yard-slot';
@@ -99,12 +102,18 @@
             center.style.gridColumn = '7 / span 3';
             center.innerHTML = `
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <polygon points="0,0 50,50 0,100" fill="#e53935" stroke="#fff" stroke-width="1.2"/>
-                <polygon points="0,0 100,0 50,50" fill="#2e9e4b" stroke="#fff" stroke-width="1.2"/>
-                <polygon points="100,0 100,100 50,50" fill="#1e88e5" stroke="#fff" stroke-width="1.2"/>
-                <polygon points="0,100 50,50 100,100" fill="#f4b400" stroke="#fff" stroke-width="1.2"/>
-                <circle cx="50" cy="50" r="14" fill="#fffdf8" stroke="#d5cab7" stroke-width="1.5"/>
-                <text x="50" y="54.5" text-anchor="middle" font-size="14" fill="#6d4123">★</text>
+                <defs>
+                  <linearGradient id="goldGem" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff0a8"/>
+                    <stop offset="45%" stop-color="#e5b342"/>
+                    <stop offset="100%" stop-color="#9e6d18"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="0,0 50,50 0,100" fill="#b8322f" stroke="#1b2b21" stroke-width="1.5"/>
+                <polygon points="0,0 100,0 50,50" fill="#238849" stroke="#1b2b21" stroke-width="1.5"/>
+                <polygon points="100,0 100,100 50,50" fill="#2567b5" stroke="#1b2b21" stroke-width="1.5"/>
+                <polygon points="0,100 50,50 100,100" fill="#c9951c" stroke="#1b2b21" stroke-width="1.5"/>
+                <polygon points="50,24 76,50 50,76 24,50" fill="url(#goldGem)" stroke="#fff4c4" stroke-width="1.8"/>
               </svg>
             `;
             this.boardEl.appendChild(center);
@@ -152,6 +161,74 @@
       this.tokensLayerEl.className = 'tokens-layer';
       this.tokensLayerEl.id = 'tokens-layer';
       this.boardEl.appendChild(this.tokensLayerEl);
+
+      this._mountBoardDice();
+    }
+
+    _mountBoardDice() {
+      const pipLayouts = {
+        1: [5],
+        2: [1, 9],
+        3: [1, 5, 9],
+        4: [1, 3, 7, 9],
+        5: [1, 3, 5, 7, 9],
+        6: [1, 3, 4, 6, 7, 9],
+      };
+
+      const layer = document.createElement('div');
+      layer.className = 'board-dice-layer';
+
+      const btn = document.createElement('button');
+      btn.id = 'dice-btn';
+      btn.className = 'board-dice-btn';
+      btn.setAttribute('aria-label', 'Roll Dice');
+      btn.disabled = true;
+
+      const shadow = document.createElement('div');
+      shadow.className = 'dice-3d-shadow';
+
+      const scene = document.createElement('div');
+      scene.className = 'dice-3d-scene';
+
+      const cube = document.createElement('div');
+      cube.id = 'dice-cube';
+      cube.className = 'dice-3d-cube show-1';
+
+      for (let face = 1; face <= 6; face++) {
+        const faceEl = document.createElement('div');
+        faceEl.className = `dice-face face-${face}`;
+        const activePips = new Set(pipLayouts[face]);
+        for (let pos = 1; pos <= 9; pos++) {
+          const cell = document.createElement('span');
+          if (activePips.has(pos)) {
+            cell.className = 'dice-pip';
+          }
+          faceEl.appendChild(cell);
+        }
+        cube.appendChild(faceEl);
+      }
+
+      scene.appendChild(cube);
+      btn.appendChild(shadow);
+      btn.appendChild(scene);
+      layer.appendChild(btn);
+      this.boardEl.appendChild(layer);
+
+      this.diceBtnEl = btn;
+      this.diceCubeEl = cube;
+    }
+
+    setDiceQuadrant(color) {
+      if (!this.diceBtnEl) return;
+      const coords = {
+        red:    { left: '20%', top: '20%' },
+        green:  { left: '80%', top: '20%' },
+        yellow: { left: '20%', top: '80%' },
+        blue:   { left: '80%', top: '80%' },
+      };
+      const pos = coords[color] || coords.yellow;
+      this.diceBtnEl.style.left = pos.left;
+      this.diceBtnEl.style.top = pos.top;
     }
 
     mountTokens(tokens, onTokenClick) {
@@ -165,7 +242,29 @@
         const el = document.createElement('div');
         el.className = `token ${token.color}`;
         el.dataset.tokenId = token.id;
-        el.innerHTML = '<div class="token-body"></div>';
+        el.innerHTML = `
+          <div class="pawn-shadow"></div>
+          <svg class="pawn-svg" viewBox="0 0 64 80" aria-hidden="true">
+            <defs>
+              <radialGradient id="pawnHead-${token.id}" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" class="pawn-hi"/>
+                <stop offset="55%" class="pawn-mid"/>
+                <stop offset="100%" class="pawn-dark"/>
+              </radialGradient>
+              <linearGradient id="pawnBody-${token.id}" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" class="pawn-hi"/>
+                <stop offset="45%" class="pawn-mid"/>
+                <stop offset="100%" class="pawn-dark"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="67" rx="22" ry="9" class="pawn-base-dark"/>
+            <ellipse cx="32" cy="64" rx="21" ry="8" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <path d="M18,62 C21,46 24,36 25,28 L39,28 C40,36 43,46 46,62 Z" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <ellipse cx="32" cy="29" rx="9" ry="3.2" fill="url(#pawnBody-${token.id})" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <circle cx="32" cy="18" r="12.5" fill="url(#pawnHead-${token.id})" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"/>
+            <ellipse cx="27" cy="13" rx="4.2" ry="2.6" transform="rotate(-25 27 13)" fill="rgba(255,255,255,0.72)"/>
+          </svg>
+        `;
         el.addEventListener('click', () => onTokenClick(token.id));
         this.tokensLayerEl.appendChild(el);
         this.tokenElements.set(token.id, el);
@@ -189,7 +288,7 @@
           el.style.left = `${leftPct}%`;
           el.style.top = `${topPct}%`;
           if (!el.classList.contains('hopping')) {
-            el.style.transform = `translate(-50%, -50%) scale(${scale})`;
+            el.style.transform = `translate(-50%, -58%) scale(${scale})`;
           }
         });
       }
@@ -214,11 +313,13 @@
     }
 
     setDiceFace(val) {
-      this.diceCubeEl.classList.remove('face-1', 'face-2', 'face-3', 'face-4', 'face-5', 'face-6');
-      this.diceCubeEl.classList.add(`face-${val}`);
+      if (!this.diceCubeEl) return;
+      this.diceCubeEl.classList.remove('show-1', 'show-2', 'show-3', 'show-4', 'show-5', 'show-6');
+      this.diceCubeEl.classList.add(`show-${val}`);
     }
 
     setDiceRolling(rolling) {
+      if (!this.diceCubeEl) return;
       this.diceCubeEl.classList.toggle('rolling', rolling);
       if (rolling) {
         this.diceCubeEl.classList.remove('dice-land', 'dice-six-glow');
@@ -226,6 +327,7 @@
     }
 
     triggerDiceLand(isSix) {
+      if (!this.diceCubeEl) return;
       this.diceCubeEl.classList.remove('dice-land');
       void this.diceCubeEl.offsetWidth;
       this.diceCubeEl.classList.add('dice-land');
@@ -233,20 +335,25 @@
     }
 
     clearDiceEffects() {
+      if (!this.diceCubeEl) return;
       this.diceCubeEl.classList.remove('rolling', 'dice-land', 'dice-six-glow');
     }
 
     setDiceEnabled(enabled) {
+      if (!this.diceBtnEl) return;
       this.diceBtnEl.disabled = !enabled;
+      this.diceBtnEl.classList.toggle('pulse-ready', Boolean(enabled));
     }
 
     setDiceText(status, hint) {
-      if (status !== undefined) this.diceStatusEl.textContent = status;
-      if (hint !== undefined) this.diceHintEl.textContent = hint;
+      if (this.diceStatusEl && status !== undefined) this.diceStatusEl.textContent = status;
+      if (this.diceHintEl && hint !== undefined) this.diceHintEl.textContent = hint;
     }
 
     setThinkingState(activeColor, isThinking) {
-      this.dicePanelEl.classList.toggle('thinking', Boolean(isThinking));
+      if (this.dicePanelEl) {
+        this.dicePanelEl.classList.toggle('thinking', Boolean(isThinking));
+      }
       for (const color of Board.PLAYER_ORDER) {
         const card = document.getElementById(`card-${color}`);
         if (card) {

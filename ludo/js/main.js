@@ -73,27 +73,39 @@
     }
   }
 
+  function actorName(color) {
+    return color === 'yellow' ? 'Yellow' : Board.PLAYER_META[color].shortName;
+  }
+
   function bindEvents() {
     const btnRestart = document.getElementById('btn-restart');
     const btnPlayAgain = document.getElementById('btn-play-again');
     const btnSound = document.getElementById('btn-sound');
-    const diceBtn = document.getElementById('dice-btn');
+    const diceBtn = renderer.diceBtnEl;
 
-    btnRestart.addEventListener('click', () => {
-      Sound.playClick();
-      startFreshMatch().catch((err) => renderer.showError(err));
-    });
+    if (btnRestart) {
+      btnRestart.addEventListener('click', () => {
+        Sound.playClick();
+        startFreshMatch().catch((err) => renderer.showError(err));
+      });
+    }
 
-    btnPlayAgain.addEventListener('click', () => {
-      Sound.playClick();
-      startFreshMatch().catch((err) => renderer.showError(err));
-    });
+    if (btnPlayAgain) {
+      btnPlayAgain.addEventListener('click', () => {
+        Sound.playClick();
+        startFreshMatch().catch((err) => renderer.showError(err));
+      });
+    }
 
-    btnSound.addEventListener('click', () => {
-      const muted = Sound.toggleMute();
-      renderer.soundIconEl.textContent = muted ? '🔇' : '🔊';
-      if (!muted) Sound.playClick();
-    });
+    if (btnSound) {
+      btnSound.addEventListener('click', () => {
+        const muted = Sound.toggleMute();
+        if (renderer.soundIconEl) {
+          renderer.soundIconEl.textContent = muted ? '🔇' : '🔊';
+        }
+        if (!muted) Sound.playClick();
+      });
+    }
 
     diceBtn.addEventListener('click', () => {
       if (rollInFlight || engine.state !== GAME_STATES.WAITING_FOR_DICE) return;
@@ -115,9 +127,11 @@
     renderer.hideVictory();
     renderer.hideToast();
     renderer.setThinkingState(null, false);
+    renderer.setDiceRolling(false);
     renderer.clearDiceEffects();
     renderer.setDiceEnabled(false);
     renderer.setDiceFace(1);
+    renderer.setDiceQuadrant('yellow');
     renderer.setDiceText('Get ready...', 'Starting Match');
 
     renderer.mountTokens(engine.tokens, (tokenId) => onTokenClick(tokenId, currentMatch));
@@ -145,10 +159,12 @@
 
     const color = engine.getCurrentColor();
     const meta = Board.PLAYER_META[color];
+    const name = actorName(color);
 
     engine.validTokenIds.clear();
     renderer.updateMovableHighlights(engine.validTokenIds);
     renderer.updateHUD(engine);
+    renderer.setDiceQuadrant(color);
 
     if (meta.isHuman) {
       rollInFlight = false;
@@ -156,14 +172,14 @@
       renderer.clearDiceEffects();
       renderer.setThinkingState(null, false);
       renderer.setDiceEnabled(true);
-      renderer.setDiceText('Click dice to roll!', meta.turnLabel);
+      renderer.setDiceText(`${name} — tap the dice`, meta.turnLabel);
     } else {
       rollInFlight = false;
       engine.setState(GAME_STATES.BOT_THINKING);
       renderer.clearDiceEffects();
       renderer.setDiceEnabled(false);
       renderer.setThinkingState(color, true);
-      renderer.setDiceText(`${meta.shortName} is thinking`, meta.turnLabel);
+      renderer.setDiceText(`${name} — thinking...`, meta.turnLabel);
 
       const ok = await wait(TIMING.BOT_THINK_MS, activeMatchId);
       if (!ok || engine.state !== GAME_STATES.BOT_THINKING) return;
@@ -196,10 +212,10 @@
 
     const color = engine.getCurrentColor();
     const meta = Board.PLAYER_META[color];
-    renderer.setDiceText(meta.isHuman ? 'Rolling...' : `${meta.shortName} is rolling...`, meta.turnLabel);
+    const name = actorName(color);
+    renderer.setDiceText(`${name} rolling...`, meta.turnLabel);
 
     for (let i = 0; i < TIMING.DICE_FRAMES; i++) {
-      renderer.setDiceFace(((i * 2 + Math.floor(Math.random() * 6)) % 6) + 1);
       const ok = await wait(TIMING.DICE_FRAME_MS, activeMatchId);
       if (!ok) return;
     }
@@ -212,18 +228,18 @@
     const validMoves = engine.getValidMoves(color, roll);
 
     if (roll === 6 && meta.isHuman) {
-      renderer.showToast('🎲 You rolled a 6! Bonus turn!');
+      renderer.showToast('🎲 Yellow rolled 6 — roll again!');
     }
 
     if (validMoves.length === 0) {
       engine.setState(GAME_STATES.TOKEN_MOVING);
-      renderer.setDiceText(`${meta.shortName} rolled ${roll} — No valid moves`, meta.turnLabel);
-      renderer.showToast(`${meta.shortName} rolled ${roll} (no moves)`);
+      renderer.setDiceText(`${name} rolled ${roll} — no moves`, meta.turnLabel);
+      renderer.showToast(`${name} rolled ${roll} (no moves)`);
 
       if (!(await wait(TIMING.NO_MOVES_PAUSE_MS, activeMatchId))) return;
 
       if (!meta.isHuman) {
-        renderer.setDiceText(`${meta.shortName} finished turn`, meta.turnLabel);
+        renderer.setDiceText(`${name} finished turn`, meta.turnLabel);
         if (!(await wait(TIMING.BOT_POST_TURN_MS, activeMatchId))) return;
       }
 
@@ -237,9 +253,12 @@
     if (meta.isHuman) {
       engine.validTokenIds = new Set(validMoves.map((t) => t.id));
       renderer.updateMovableHighlights(engine.validTokenIds);
-      renderer.setDiceText(`Rolled ${roll}! Pick a glowing token.`, meta.turnLabel);
+      renderer.setDiceText(`${name} rolled ${roll} — tap a glowing pawn`, meta.turnLabel);
     } else {
-      renderer.setDiceText(`${meta.shortName} rolled ${roll}!`, meta.turnLabel);
+      renderer.setDiceText(
+        roll === 6 ? `${name} rolled 6 — roll again` : `${name} rolled ${roll}`,
+        meta.turnLabel
+      );
       if (!(await wait(TIMING.BOT_POST_ROLL_MS, activeMatchId))) return;
       if (engine.state !== GAME_STATES.WAITING_FOR_TOKEN) return;
 
@@ -334,11 +353,14 @@
 
     if (!meta.isHuman) {
       renderer.setDiceText(
-        bonusTurn ? `${meta.shortName} rolled 6! Bonus turn!` : `${meta.shortName} finished turn`,
+        bonusTurn ? `${actorName(token.color)} rolled 6 — roll again` : `${actorName(token.color)} finished turn`,
         meta.turnLabel
       );
       if (!(await wait(TIMING.BOT_POST_TURN_MS, activeMatchId))) return;
     } else {
+      if (bonusTurn) {
+        renderer.setDiceText('Yellow rolled 6 — roll again', meta.turnLabel);
+      }
       if (!(await wait(220, activeMatchId))) return;
     }
 

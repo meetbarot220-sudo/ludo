@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LUDO MASTER — Classic Tabletop Edition</title>
-  <link rel="stylesheet" href="css/styles.css?v=18" />
+  <link rel="stylesheet" href="css/styles.css?v=20" />
 </head>
 <body>
-  <!-- Subtle wooden tabletop surface -->
+  <!-- Subtle wooden tabletop surface (preserved unchanged) -->
   <div class="tabletop-bg" aria-hidden="true"></div>
 
   <!-- Confetti Canvas (for Victory) -->
@@ -23,24 +23,9 @@
 
   <!-- Main Game Layout -->
   <div id="game-app" class="game-app">
-    <!-- Top Header Bar -->
-    <header class="top-bar">
-      <div class="brand-group">
-        <h1 class="hud-title">LUDO <span>MASTER</span></h1>
-      </div>
-
-      <div id="turn-banner" class="turn-banner yellow" aria-live="polite">
-        <span class="turn-dot"></span>
-        <span id="turn-text">Your Turn – Yellow</span>
-      </div>
-
-      <div class="top-bar-spacer" aria-hidden="true"></div>
-    </header>
-
-    <!-- Main Play Area -->
-    <main class="play-area">
-      <!-- Left Players Column (Red & Yellow on desktop) -->
-      <aside class="side-panel left-panel">
+    <!-- Top Section: 4 Equal Player Nameplates -->
+    <header class="top-section">
+      <div class="players-bar" role="region" aria-label="Players">
         <div id="card-red" class="player-card red" data-color="red">
           <div class="player-card-header">
             <span class="player-avatar">🤖</span>
@@ -50,6 +35,17 @@
             <div class="player-progress" id="progress-red">0/4</div>
           </div>
           <div class="token-pips" id="pips-red"></div>
+        </div>
+
+        <div id="card-green" class="player-card green" data-color="green">
+          <div class="player-card-header">
+            <span class="player-avatar">🤖</span>
+            <div class="player-info">
+              <div class="player-name">Clover (Green)</div>
+            </div>
+            <div class="player-progress" id="progress-green">0/4</div>
+          </div>
+          <div class="token-pips" id="pips-green"></div>
         </div>
 
         <div id="card-yellow" class="player-card yellow is-human" data-color="yellow">
@@ -62,29 +58,6 @@
           </div>
           <div class="token-pips" id="pips-yellow"></div>
         </div>
-      </aside>
-
-      <!-- Center Wooden Board Frame -->
-      <section class="board-stage">
-        <div id="game-toast" class="game-toast" aria-live="polite"></div>
-
-        <div class="wood-frame">
-          <div id="ludo-board" class="ludo-board" role="grid" aria-label="Ludo Board"></div>
-        </div>
-      </section>
-
-      <!-- Right Players + Dice Column -->
-      <aside class="side-panel right-panel">
-        <div id="card-green" class="player-card green" data-color="green">
-          <div class="player-card-header">
-            <span class="player-avatar">🤖</span>
-            <div class="player-info">
-              <div class="player-name">Clover (Green)</div>
-            </div>
-            <div class="player-progress" id="progress-green">0/4</div>
-          </div>
-          <div class="token-pips" id="pips-green"></div>
-        </div>
 
         <div id="card-blue" class="player-card blue" data-color="blue">
           <div class="player-card-header">
@@ -96,8 +69,36 @@
           </div>
           <div class="token-pips" id="pips-blue"></div>
         </div>
-      </aside>
+      </div>
+    </header>
+
+    <!-- Center Isometric 3D Island Stage -->
+    <main class="play-area">
+      <section class="board-stage">
+        <div id="game-toast" class="game-toast" aria-live="polite"></div>
+
+        <div class="wood-frame">
+          <div id="ludo-board" class="ludo-board" role="grid" aria-label="Ludo Board"></div>
+        </div>
+      </section>
     </main>
+
+    <!-- Bottom Section: Turn Information (Left) + Dedicated Dice Box (Right) -->
+    <footer class="bottom-bar">
+      <div id="turn-info-box" class="turn-info-box yellow" aria-live="polite">
+        <div id="turn-banner" class="turn-banner yellow">
+          <span class="turn-dot"></span>
+          <span id="turn-text">Your Turn – Yellow</span>
+        </div>
+        <div id="dice-status" class="dice-status">Get ready...</div>
+      </div>
+
+      <div id="dice-box" class="dice-box yellow">
+        <button id="dice-btn" class="box-dice-btn" aria-label="Roll Dice" disabled>
+          <div id="dice-cube" class="dice-3d-cube show-1 theme-yellow"></div>
+        </button>
+      </div>
+    </footer>
   </div>
 
   <!-- Victory Modal -->
@@ -116,12 +117,12 @@
     </div>
   </div>
 
-  <script src="js/board.js?v=18"></script>
+  <script src="js/board.js?v=20"></script>
   <script src="js/sound.js?v=6"></script>
   <script src="js/ai.js?v=6"></script>
   <script src="js/engine.js?v=6"></script>
-  <script src="js/isoBoard.js?v=19"></script>
-  <script src="js/renderer.js?v=16"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="js/isoBoard.js?v=21"></script>
+  <script src="js/renderer.js?v=20"></script>
+  <script src="js/main.js?v=20"></script>
 </body>
 </html>

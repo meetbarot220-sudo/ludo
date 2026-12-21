@@ -233,9 +233,9 @@
     }
 
     drawTurquoiseTile(r, c, info) {
-      const gap = 0.045;
-      const zBot = -0.34;
-      const zTop = info.isCenterCross ? 0.36 : 0.24;
+      const gap = 0.048;
+      const zBot = -0.56;
+      const zTop = info.isCenterCross ? 0.38 : 0.25;
 
       let opts;
       if (info.isCenterCross) {
@@ -246,7 +246,7 @@
           sideF: th.tileSideF,
           bevel: 0.1,
           bevelFill: th.tileHi,
-          bevelStroke: 'rgba(255,255,255,0.4)',
+          bevelStroke: 'rgba(255,255,255,0.48)',
           lw: 1.4,
         };
       } else if (info.color && info.isStart) {
@@ -257,52 +257,66 @@
           sideF: th.tileSideF,
           bevel: 0.11,
           bevelFill: th.tileHi,
-          bevelStroke: 'rgba(255,255,255,0.42)',
+          bevelStroke: 'rgba(255,255,255,0.48)',
           lw: 1.35,
         };
       } else if (info.isSafe) {
         opts = {
           top: '#2db2c7',
-          sideR: '#1a7587',
-          sideF: '#125663',
+          sideR: '#166d7e',
+          sideF: '#0d4a57',
           bevel: 0.11,
-          bevelFill: '#45cbe0',
-          bevelStroke: 'rgba(210, 252, 255, 0.55)',
+          bevelFill: '#4fd3e8',
+          bevelStroke: 'rgba(220, 253, 255, 0.65)',
           lw: 1.35,
         };
       } else {
         opts = {
           top: '#2597ab',
-          sideR: '#176273',
-          sideF: '#104957',
+          sideR: '#155c6c',
+          sideF: '#0d404d',
           bevel: 0.11,
-          bevelFill: '#34adc2',
-          bevelStroke: 'rgba(170, 240, 250, 0.35)',
+          bevelFill: '#37b4c9',
+          bevelStroke: 'rgba(180, 244, 255, 0.42)',
           lw: 1.3,
         };
       }
 
       this.box(c + gap, r + gap, c + 1 - gap, r + 1 - gap, zBot, zTop, opts);
 
-      const center = this.pt(c + 0.5, r + 0.5, zTop + 0.01);
+      // Subtle glossy highlight stripe along top-left edge for 3D depth
       const ctx = this.ctx;
+      const hiA = this.pt(c + 0.16, r + 0.18, zTop + 0.005);
+      const hiB = this.pt(c + 0.78, r + 0.18, zTop + 0.005);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(hiA.x, hiA.y);
+      ctx.lineTo(hiB.x, hiB.y);
+      ctx.stroke();
+      ctx.restore();
+
+      const center = this.pt(c + 0.5, r + 0.5, zTop + 0.01);
 
       if (info.isStar) {
         ctx.save();
-        ctx.fillStyle = '#8ef0ff';
-        ctx.font = `bold ${Math.round(this.width * 0.025)}px sans-serif`;
+        ctx.fillStyle = '#a3f4ff';
+        ctx.font = `bold ${Math.round(this.width * 0.026)}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 3;
         ctx.fillText('★', center.x, center.y);
         ctx.restore();
       } else if (info.isStart) {
         ctx.save();
         ctx.fillStyle = '#ffffff';
-        ctx.font = `bold ${Math.round(this.width * 0.024)}px sans-serif`;
+        ctx.font = `bold ${Math.round(this.width * 0.025)}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.strokeText(info.arrow || '➜', center.x, center.y);
         ctx.fillText(info.arrow || '➜', center.x, center.y);
         ctx.restore();
@@ -353,52 +367,75 @@
       // White foam along front edge of sandy dock
       this.drawFoamArc(cx, cy + 1.25, 0.068);
 
-      // Compact sandy dock island platform (matches reference proportions — NOT oversized!)
-      this.box(cx - 1.35, cy - 1.35, cx + 1.35, cy + 1.35, -0.32, 0.16, {
+      // Compact sandy dock island platform (deeper 3D extrusion!)
+      this.box(cx - 1.35, cy - 1.35, cx + 1.35, cy + 1.35, -0.58, 0.18, {
         top: '#f4dfad',
         sideR: '#c9a969',
-        sideF: '#a8894c',
+        sideF: '#997a3e',
         bevel: 0.14,
-        bevelFill: '#faebc5',
-        bevelStroke: 'rgba(255,255,255,0.45)',
+        bevelFill: '#fceec9',
+        bevelStroke: 'rgba(255,255,255,0.52)',
         lw: 1.5,
       });
 
       // Small sandy ramp extension facing outward/front like the reference dock
-      this.box(cx - 0.72, cy + 1.35, cx + 0.72, cy + 2.05, -0.32, 0.08, {
+      this.box(cx - 0.72, cy + 1.35, cx + 0.72, cy + 2.05, -0.58, 0.08, {
         top: '#edd295',
-        sideR: '#bfa060',
-        sideF: '#997d42',
+        sideR: '#b89858',
+        sideF: '#8f7238',
         lw: 1.3,
       });
 
+      // Ambient contact shadow under house
+      const hShadow = this.pt(cx + 0.12, cy + 0.12, 0.19);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.fillStyle = 'rgba(25, 14, 4, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(hShadow.x, hShadow.y + 4, this.width * 0.05, this.height * 0.036, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
       // Cute wooden barrels beside the house
-      this.drawBarrel(cx - 1.12, cy + 0.9, 0.16);
-      this.drawBarrel(cx + 1.15, cy - 0.8, 0.16);
+      this.drawBarrel(cx - 1.12, cy + 0.9, 0.18);
+      this.drawBarrel(cx + 1.15, cy - 0.8, 0.18);
 
       // Miniature wooden cabin walls (compact so all 4 sailboats clear the roof cleanly)
       const hs = 0.66;
-      this.box(cx - hs, cy - hs, cx + hs, cy + hs, 0.16, 1.05, {
+      this.box(cx - hs, cy - hs, cx + hs, cy + hs, 0.18, 1.05, {
         top: '#9c6838',
         sideR: '#7d4f25',
         sideF: '#5c3818',
         lw: 1.5,
       });
 
-      // Vertical plank line & dark doorway on front wall
-      const ctx = this.ctx;
+      // Horizontal wood plank detail on front wall
+      for (const zPlank of [0.42, 0.64, 0.86]) {
+        const pA = this.pt(cx - hs, cy + hs, zPlank);
+        const pB = this.pt(cx + hs, cy + hs, zPlank);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(28, 14, 4, 0.38)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vertical plank line & dark doorway with warm frame on front wall
       const doorBL = this.pt(cx - 0.18, cy + hs, 0.18);
       const doorBR = this.pt(cx + 0.18, cy + hs, 0.18);
       const doorTR = this.pt(cx + 0.18, cy + hs, 0.64);
       const doorTL = this.pt(cx - 0.18, cy + hs, 0.64);
-      this.poly([doorBL, doorBR, doorTR, doorTL], '#261409', INK, 1.1);
+      this.poly([doorBL, doorBR, doorTR, doorTL], '#261409', '#b8844c', 1.3);
 
-      // Small window on right wall
+      // Warm glowing lantern window pane on right wall
       const wBL = this.pt(cx + hs, cy - 0.18, 0.44);
       const wBR = this.pt(cx + hs, cy + 0.18, 0.44);
       const wTR = this.pt(cx + hs, cy + 0.18, 0.76);
       const wTL = this.pt(cx + hs, cy - 0.18, 0.76);
-      this.poly([wBL, wBR, wTR, wTL], '#261409', INK, 1.0);
+      this.poly([wBL, wBR, wTR, wTL], '#ffd97d', INK, 1.1);
 
       // Vibrant overhanging stepped roof matching the reference illustration
       const ov = 0.18;
@@ -511,35 +548,50 @@
         ctx.stroke();
       }
 
-      // Golden-capped wooden posts
+      // Golden-capped wooden posts with specular shine
       for (const p of posts) {
+        // Pedestal ring at base
+        ctx.beginPath();
+        ctx.ellipse(p.base.x, p.base.y, 3.6, 2.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#5c3718';
+        ctx.fill();
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Post pillar with dark outline + highlight
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 5.4;
         ctx.beginPath();
         ctx.moveTo(p.base.x, p.base.y);
         ctx.lineTo(p.top.x, p.top.y);
         ctx.stroke();
-        ctx.strokeStyle = '#996433';
-        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#a86f38';
+        ctx.lineWidth = 3;
         ctx.stroke();
 
+        // Glossy golden finial ball
         ctx.beginPath();
-        ctx.arc(p.top.x, p.top.y, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#f5d47a';
+        ctx.arc(p.top.x, p.top.y, 3.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#f7d472';
         ctx.fill();
         ctx.strokeStyle = INK;
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p.top.x - 1, p.top.y - 1, 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
       }
       ctx.restore();
     }
 
     drawCenterTreasureIsland() {
-      // Base sandy 3x3 central platform
-      this.box(6.02, 6.02, 8.98, 8.98, -0.34, 0.26, {
+      // Base sandy 3x3 central platform (deeper 3D thickness!)
+      this.box(6.02, 6.02, 8.98, 8.98, -0.6, 0.28, {
         top: '#f4dfad',
-        sideR: '#c9a969',
-        sideF: '#9e8044',
+        sideR: '#c4a260',
+        sideF: '#947539',
         lw: 1.5,
       });
 
@@ -592,9 +644,23 @@
         bevelStroke: 'rgba(255,255,255,0.45)',
         lw: 1.5,
       });
+      // Gold chest straps on front face
+      const ctx = this.ctx;
+      for (const sc of [7.28, 7.72]) {
+        const sBot = this.pt(sc, 7.78, 0.46);
+        const sTop = this.pt(sc, 7.8, 1.18);
+        ctx.save();
+        ctx.strokeStyle = '#ffe585';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(sBot.x, sBot.y);
+        ctx.lineTo(sTop.x, sTop.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Lock clasp on front
       const lock = this.pt(7.5, 7.8, 0.88);
-      const ctx = this.ctx;
       ctx.save();
       ctx.fillStyle = '#fff5cc';
       ctx.strokeStyle = INK;

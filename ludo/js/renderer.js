@@ -14,13 +14,15 @@
       this.countdownOverlayEl = document.getElementById('countdown-overlay');
       this.countdownValueEl = document.getElementById('countdown-value');
 
+      this.turnInfoBoxEl = document.getElementById('turn-info-box');
       this.turnBannerEl = document.getElementById('turn-banner');
       this.turnTextEl = document.getElementById('turn-text');
-      this.dicePanelEl = document.getElementById('dice-panel');
-      this.diceBtnEl = null;
-      this.diceCubeEl = null;
+      this.diceBoxEl = document.getElementById('dice-box');
+      this.dicePanelEl = document.getElementById('dice-box');
+      this.diceBtnEl = document.getElementById('dice-btn');
+      this.diceCubeEl = document.getElementById('dice-cube');
       this.diceStatusEl = document.getElementById('dice-status');
-      this.diceHintEl = document.getElementById('dice-hint');
+      this.diceHintEl = null;
       this.toastEl = document.getElementById('game-toast');
 
       this.soundIconEl = document.getElementById('sound-icon');
@@ -63,10 +65,11 @@
       this.tokensLayerEl.id = 'tokens-layer';
       this.boardEl.appendChild(this.tokensLayerEl);
 
-      this._mountBoardDice();
+      this._populateDiceFaces();
     }
 
-    _mountBoardDice() {
+    _populateDiceFaces() {
+      if (!this.diceCubeEl) return;
       const pipLayouts = {
         1: [5],
         2: [1, 9],
@@ -76,25 +79,7 @@
         6: [1, 3, 4, 6, 7, 9],
       };
 
-      const layer = document.createElement('div');
-      layer.className = 'board-dice-layer';
-
-      const btn = document.createElement('button');
-      btn.id = 'dice-btn';
-      btn.className = 'board-dice-btn';
-      btn.setAttribute('aria-label', 'Roll Dice');
-      btn.disabled = true;
-
-      const shadow = document.createElement('div');
-      shadow.className = 'dice-3d-shadow';
-
-      const scene = document.createElement('div');
-      scene.className = 'dice-3d-scene';
-
-      const cube = document.createElement('div');
-      cube.id = 'dice-cube';
-      cube.className = 'dice-3d-cube show-1';
-
+      this.diceCubeEl.innerHTML = '';
       for (let face = 1; face <= 6; face++) {
         const faceEl = document.createElement('div');
         faceEl.className = `dice-face face-${face}`;
@@ -106,31 +91,24 @@
           }
           faceEl.appendChild(cell);
         }
-        cube.appendChild(faceEl);
+        this.diceCubeEl.appendChild(faceEl);
       }
-
-      scene.appendChild(cube);
-      btn.appendChild(shadow);
-      btn.appendChild(scene);
-      layer.appendChild(btn);
-      this.boardEl.appendChild(layer);
-
-      this.diceBtnEl = btn;
-      this.diceCubeEl = cube;
     }
 
     setDiceQuadrant(color) {
-      if (!this.diceBtnEl) return;
-      const gridCenters = {
-        red:    [5.05, 3.0],
-        green:  [12.0, 5.05],
-        yellow: [5.05, 12.0],
-        blue:   [9.95, 12.0],
-      };
-      const [c, r] = gridCenters[color] || gridCenters.yellow;
-      const { leftPct, topPct } = Board.projectIso(c, r, 0.36);
-      this.diceBtnEl.style.left = `${leftPct}%`;
-      this.diceBtnEl.style.top = `${topPct}%`;
+      const validColor = ['yellow', 'red', 'green', 'blue'].includes(color) ? color : 'yellow';
+      if (this.diceBoxEl) {
+        this.diceBoxEl.classList.remove('yellow', 'red', 'green', 'blue');
+        this.diceBoxEl.classList.add(validColor);
+      }
+      if (this.turnInfoBoxEl) {
+        this.turnInfoBoxEl.classList.remove('yellow', 'red', 'green', 'blue');
+        this.turnInfoBoxEl.classList.add(validColor);
+      }
+      if (this.diceCubeEl) {
+        this.diceCubeEl.classList.remove('theme-yellow', 'theme-red', 'theme-green', 'theme-blue');
+        this.diceCubeEl.classList.add(`theme-${validColor}`);
+      }
     }
 
     triggerFinishSparkle(color) {

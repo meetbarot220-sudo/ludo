@@ -1387,3 +1387,267 @@ body {
     display: none;
   }
 }
+
+/* ============================================================================
+   TOP NAMEPLATES BAR, LARGE CENTER BOARD, BOTTOM TURN INFO & COLORED DICE BOX
+   ============================================================================ */
+
+.game-app {
+  height: 100dvh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 12px;
+  gap: 8px;
+}
+
+.top-section {
+  width: 100%;
+  max-width: 960px;
+  flex-shrink: 0;
+}
+
+.players-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.players-bar .player-card {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: 14px;
+  opacity: 0.84;
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+}
+
+.players-bar .player-card.active-turn {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.play-area {
+  flex: 1;
+  width: 100%;
+  max-width: 1060px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.ludo-board {
+  width: min(920px, 92vw, calc(66dvh * 1.45));
+  aspect-ratio: 1.45 / 1;
+}
+
+/* Bottom Control Section: Turn Info (Left) + Dedicated Dice Box (Right) */
+.bottom-bar {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.turn-info-box {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 250, 240, 0.94);
+  border-radius: 18px;
+  padding: 10px 18px;
+  border: 2.5px solid rgba(110, 66, 38, 0.25);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.34),
+    inset 0 2px 0 rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.turn-info-box.yellow { border-color: var(--yellow); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 14px rgba(244, 180, 0, 0.28); }
+.turn-info-box.red    { border-color: var(--red);    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 14px rgba(229, 57, 53, 0.28); }
+.turn-info-box.green  { border-color: var(--green);  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 14px rgba(46, 158, 75, 0.28); }
+.turn-info-box.blue   { border-color: var(--blue);   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 14px rgba(30, 136, 229, 0.28); }
+
+.turn-info-box .turn-banner {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: 0.2px;
+}
+
+.turn-info-box .dice-status {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-height: 18px;
+}
+
+/* Dedicated Raised 3D Dice Box */
+.dice-box {
+  --dice-size: 52px;
+  --dice-half: calc(var(--dice-size) / 2);
+  width: 92px;
+  min-height: 82px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf8 0%, #ede3d0 100%);
+  border: 3px solid var(--yellow);
+  box-shadow:
+    0 6px 0 rgba(56, 34, 16, 0.55),
+    0 12px 26px rgba(0, 0, 0, 0.42),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.dice-box.yellow { border-color: #f4b400; box-shadow: 0 6px 0 #8a6000, 0 10px 24px rgba(0,0,0,0.4), 0 0 20px rgba(244, 180, 0, 0.48); }
+.dice-box.red    { border-color: #e53935; box-shadow: 0 6px 0 #7a1715, 0 10px 24px rgba(0,0,0,0.4), 0 0 20px rgba(229, 57, 53, 0.48); }
+.dice-box.green  { border-color: #2e9e4b; box-shadow: 0 6px 0 #145425, 0 10px 24px rgba(0,0,0,0.4), 0 0 20px rgba(46, 158, 75, 0.48); }
+.dice-box.blue   { border-color: #1e88e5; box-shadow: 0 6px 0 #0d4478, 0 10px 24px rgba(0,0,0,0.4), 0 0 20px rgba(30, 136, 229, 0.48); }
+
+.box-dice-btn {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 650px;
+  padding: 0;
+  transition: transform 0.16s ease;
+}
+
+.box-dice-btn:disabled {
+  cursor: default;
+}
+
+.box-dice-btn:not(:disabled):hover {
+  transform: scale(1.07);
+}
+
+.box-dice-btn:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.box-dice-btn.pulse-ready {
+  animation: diceReadyPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes diceReadyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+.dice-box .dice-3d-cube {
+  width: var(--dice-size);
+  height: var(--dice-size);
+  pointer-events: none;
+}
+
+/* Dynamic Glossy 3D Dice Colors per Player Turn */
+.dice-3d-cube.theme-yellow .dice-face {
+  background: linear-gradient(145deg, #fff099 0%, #f5be18 55%, #c78b04 100%);
+  border-color: #ffe378;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.72), inset 0 -3px 5px rgba(130, 82, 0, 0.35);
+}
+.dice-3d-cube.theme-yellow .dice-pip {
+  background: radial-gradient(circle at 35% 32%, #4a3000, #1f1200 80%);
+  box-shadow: 0 1px 0 rgba(255, 242, 179, 0.55);
+}
+
+.dice-3d-cube.theme-red .dice-face {
+  background: linear-gradient(145deg, #ff8f8a 0%, #e03c38 55%, #9c1a17 100%);
+  border-color: #ffb0ad;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(90, 10, 8, 0.42);
+}
+.dice-3d-cube.theme-red .dice-pip {
+  background: radial-gradient(circle at 35% 32%, #ffffff, #f2e8e8 80%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.dice-3d-cube.theme-green .dice-face {
+  background: linear-gradient(145deg, #7ef09e 0%, #2aa854 55%, #13632e 100%);
+  border-color: #a6f7bd;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(8, 52, 22, 0.42);
+}
+.dice-3d-cube.theme-green .dice-pip {
+  background: radial-gradient(circle at 35% 32%, #ffffff, #e6f5eb 80%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.dice-3d-cube.theme-blue .dice-face {
+  background: linear-gradient(145deg, #85ccff 0%, #1e88e5 55%, #0e4a8c 100%);
+  border-color: #b5dfff;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.58), inset 0 -3px 5px rgba(6, 32, 72, 0.42);
+}
+.dice-3d-cube.theme-blue .dice-pip {
+  background: radial-gradient(circle at 35% 32%, #ffffff, #e6f0fa 80%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Mobile Responsive (2x2 Top Nameplates + Centered Board + Bottom Turn/Dice Bar) */
+@media (max-width: 920px) {
+  .game-app {
+    padding: 8px 10px 10px;
+    gap: 6px;
+  }
+
+  .players-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .players-bar .player-card {
+    padding: 6px 9px;
+    border-radius: 11px;
+  }
+
+  .ludo-board {
+    width: min(96vw, calc(56dvh * 1.45));
+    aspect-ratio: 1.45 / 1;
+  }
+
+  .bottom-bar {
+    gap: 8px;
+  }
+
+  .turn-info-box {
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .turn-info-box .turn-banner {
+    font-size: 13px;
+  }
+
+  .turn-info-box .dice-status {
+    font-size: 11.5px;
+  }
+
+  .dice-box {
+    --dice-size: 42px;
+    width: 72px;
+    min-height: 64px;
+    border-radius: 16px;
+  }
+}
